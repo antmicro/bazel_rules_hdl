@@ -71,7 +71,7 @@ foreach layer_adjustment {global_routing_layer_adjustments} {{
         # which are worse than the placement estimates used by the earlier
         # repair steps. Buffers are legalized and the affected nets rerouted.
         format_openroad_do_not_use_list(open_road_configuration.do_not_use_cell_list),
-        "global_route -start_incremental",
+        "global_route -start_incremental -allow_congestion",
         # TODO: Investigate impact of remove_fillers
         "remove_fillers",
         "repair_design",
