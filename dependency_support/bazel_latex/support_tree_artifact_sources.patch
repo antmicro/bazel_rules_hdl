@@ -1,0 +1,31 @@
+diff --git a/latex.bzl b/latex.bzl
+index e4b6255..fa95078 100644
+--- a/latex.bzl
++++ b/latex.bzl
+@@ -55,14 +55,18 @@ def get_env(ctx, toolchain, files):
+     def list_unique_folders_from_file_ext(files, exts):
+         directories = []
+         for inp in files:
+-            dirname = inp.dirname
+-            valid = False
+-            if not exts:
+-                valid = True
+-            else:
+-                for ext in exts:
+-                    if inp.path.endswith(ext):
+-                        valid = True
++            if inp.is_directory:
++                dirname = inp.path + "//"
++                valid = True
++            else:
++                dirname = inp.dirname
++                valid = False
++                if not exts:
++                    valid = True
++                else:
++                    for ext in exts:
++                        if inp.path.endswith(ext):
++                            valid = True
+             if valid and dirname not in directories:
+                 directories.append(dirname)
+         return directories

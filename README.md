@@ -88,6 +88,44 @@ MODULE.bazel
 When you run `bazel build //:counter_place_and_route`. It will output log files
 and a def file that represents the fully placed and routed design.
 
+# Documentation
+
+The project documentation lives in `docs/` and is built with
+[Sphinx](https://www.sphinx-doc.org/) under Bazel (via the
+`sphinxdocs` rules from `rules_python`).
+
+Build the HTML documentation:
+
+```console
+bazel_rules_hdl$ bazel build //docs:rules_hdl_docs_html
+```
+
+Build the PDF documentation:
+
+```console
+bazel_rules_hdl$ bazel build //docs:rules_hdl_docs_pdf
+```
+
+Build both, packaged as a single tarball:
+
+```console
+bazel_rules_hdl$ bazel build //docs:rules_hdl_docs_tarball
+```
+
+To preview the HTML documentation locally, serve it with:
+
+```console
+bazel_rules_hdl$ bazel run //docs:rules_hdl_docs.serve
+```
+
+The Python dependencies of the documentation are locked in
+`docs/requirements.out`. After changing `docs/requirements.txt`, regenerate
+the lock with:
+
+```console
+bazel_rules_hdl$ bazel run //docs:python_requirements.update
+```
+
 # Project Vision
 `hdl/bazel_rules_hdl` is a project that is designed to be a one stop shop for doing hardware dev with bazel.
 

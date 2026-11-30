@@ -156,3 +156,31 @@ reggen_pip.parse(
     requirements_lock = "//reg_gen:requirements_lock.txt",
 )
 use_repo(reggen_pip, "reggen_pip")
+
+# Documentation
+bazel_dep(name = "sphinxdocs", version = "2.4.2")
+bazel_dep(name = "bazel_lib", version = "3.7.1")
+bazel_dep(name = "prodrive_technologies_bazel_latex", version = "1.2.2-20250401-c552d5b", repo_name = "bazel_latex")
+
+# The `latex_document` rule normally only works with file artifacts in its source list.
+# The `sphinx_docs` rule however only generates tree artifacts with unknown contents at
+# analysis time, so this patch changes the `latex_document` rule a bit, so that when a
+# directory is encountered it gets added as a recursive directory source for kpathsea.
+single_version_override(
+    module_name = "prodrive_technologies_bazel_latex",
+    patch_strip = 1,
+    patches = ["//dependency_support/bazel_latex:support_tree_artifact_sources.patch"],
+)
+
+texlive = use_extension("@bazel_latex//:extensions.bzl", "texlive_repositories")
+texlive.install()
+use_repo(texlive, "bazel_latex_texlive")
+
+# PIP for docs
+docs_pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+docs_pip.parse(
+    hub_name = "rules_hdl_docs_pip_deps",
+    python_version = "3.14",
+    requirements_lock = "//docs:requirements.out",
+)
+use_repo(docs_pip, "rules_hdl_docs_pip_deps")

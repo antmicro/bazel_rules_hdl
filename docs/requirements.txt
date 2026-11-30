@@ -1,0 +1,2 @@
+antmicro-sphinx-utils @ git+https://github.com/antmicro/antmicro-sphinx-utils.git@094a9c2d53daf072d17d2aab48d925f4573c1a04
+myst-parser!=5.0.0
