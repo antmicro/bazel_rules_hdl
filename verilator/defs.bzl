@@ -279,17 +279,22 @@ _TRACE_VOPTS = {
     "vcd": ["--trace"],
 }
 
-def _trace_defines(ctx):
-    """C++ defines matching the VM_TRACE* macros that verilated.mk passes."""
+def _vm_defines(ctx):
+    """C++ defines matching the VM_* macros that verilated.mk passes."""
+    defines = ["VM_DPI=1"]
+    if "--timing" in ctx.attr.vopts:
+        defines.append("VM_TIMING=1")
+    if ctx.attr.coverage != "none":
+        defines.append("VM_COVERAGE=1")
     fmt = ctx.attr.trace
-    if fmt == "none":
-        return []
-    return [
-        "VM_TRACE=1",
-        "VM_TRACE_VCD=%d" % (1 if fmt == "vcd" else 0),
-        "VM_TRACE_FST=%d" % (1 if fmt == "fst" else 0),
-        "VM_TRACE_SAIF=%d" % (1 if fmt == "saif" else 0),
-    ]
+    if fmt != "none":
+        defines.extend([
+            "VM_TRACE=1",
+            "VM_TRACE_VCD=%d" % (1 if fmt == "vcd" else 0),
+            "VM_TRACE_FST=%d" % (1 if fmt == "fst" else 0),
+            "VM_TRACE_SAIF=%d" % (1 if fmt == "saif" else 0),
+        ])
+    return defines
 
 def _verilator_prefix(module_top):
     return "V" + module_top
@@ -554,7 +559,7 @@ def _verilator_cc_library(ctx):
     )
 
     # Do actual compile
-    defines = _trace_defines(ctx)
+    defines = _vm_defines(ctx)
 
     cc_compilation_context, compilation_outputs = cc_compile(
         ctx,
@@ -669,9 +674,7 @@ z3_executable = rule(
 )
 
 def _verilator_cc_binary(ctx):
-    defines = _trace_defines(ctx)
-    if ctx.attr.coverage != "none":
-        defines.append("VM_COVERAGE")
+    defines = _vm_defines(ctx)
 
     result = verilator_build_binary(
         ctx,

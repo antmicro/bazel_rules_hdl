@@ -368,8 +368,9 @@ cc_library(
     name = "verilator",
     srcs = glob(["include/*.cpp"]),
     hdrs = glob(["include/*.h"]) + [":verilated_config"],
-    # TODO: Remove these once upstream fixes these warnings
     copts = _VERILATOR_CXXOPTS + [
+        "-DVM_DPI=1",
+        "-DVM_COVERAGE=1",
         "-Wno-unused-const-variable",
         "-Wno-sign-compare",
     ],
