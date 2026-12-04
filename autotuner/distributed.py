@@ -509,12 +509,22 @@ def save_best(results):
     """
     Save best configuration of parameters found.
     """
-    best_config = results.best_config
-    best_config["best_result"] = results.best_result[METRIC]
     trial_id = results.best_trial.trial_id
+    result_dict = {
+            "autotuner": {
+                "algorithm": args.algorithm,
+                "trial_id": trial_id,
+                "ppa_result": results.best_result[METRIC]
+            } | results.best_config,
+            "units": {
+                "percentage": "%",
+                "time": "1ps",
+                "distance": "1um",
+                }
+        }
     new_best_path = os.path.join(RUN_DIR, "autotuner-best.json")
     with open(new_best_path, "w") as new_best_file:
-        json.dump(best_config, new_best_file, indent=4)
+        json.dump(result_dict, new_best_file, indent=4)
     print(f"[INFO TUN-0003] Best parameters written to {new_best_path}")
 
 def make_flow(slots):
